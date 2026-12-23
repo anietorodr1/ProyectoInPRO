@@ -250,5 +250,32 @@ return entregado;
 Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR. Vuelve a introducir el importe completo.");
 }
 }
+
+        // --- 4.2 GENERACIÓN DE JUSTIFICANTE ---
+
+        static string GenerarJustificante(int numOp, string cliente, string producto, decimal precioProd,
+                                        string entrega, decimal precioEnvio, string direccion,
+                                        List<string> servicios, decimal descuento, decimal total, decimal entregado)
+        {
+            string listaServ = servicios.Count > 0 ? string.Join(", ", servicios) : "Ninguno";
+            decimal cambio = entregado - total;
+            string texto = $"\n========================================\n" +
+                        $"JUSTIFICANTE DE OPERACION #{numOp}\n" +
+                        $"Cliente:   {cliente}\n" +
+                        $"Producto:  {producto} ({precioProd:F2} EUR)\n" +
+                        $"Modalidad: {entrega} ({precioEnvio:F2} EUR)\n";
+            if (!string.IsNullOrEmpty(direccion))
+            {
+                texto += $"Direccion: {direccion}\n";
+            }
+            texto += $"Servicios: {listaServ} ({CalcularServicios(servicios):F2} EUR)\n" +
+                    $"Descuento: -{descuento:F2} EUR\n" +
+                    $"----------------------------------------\n" +
+                    $"TOTAL:     {total:F2} EUR\n" +
+                    $"Entregado: {entregado:F2} EUR\n" +
+                    $"Cambio:    {cambio:F2} EUR\n" +
+                    $"========================================";
+            return texto;
+        }
     }
 }
