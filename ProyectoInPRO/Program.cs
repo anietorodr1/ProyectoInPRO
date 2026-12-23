@@ -199,5 +199,56 @@ namespace StockPC
                 Console.WriteLine($"Servicio '{eliminado}' eliminado.");
             }
         }
+
+        // --- 4.1 CÁLCULO Y VALIDACIÓN DE PAGO ---
+
+        static decimal CalcularServicios(List<string> elegidos)
+        {
+            decimal suma = 0m;
+            foreach (string item in elegidos)
+            {
+                suma += Servicios[item];
+            }
+            return suma;
+        }
+
+        static decimal CalcularDescuento(decimal subtotal, int cantidadServicios)
+        {
+            // Ajuste condicionado: 10% de descuento si contrata los 3 servicios
+            return cantidadServicios == 3 ? subtotal * 0.10m : 0m;
+        }
+
+        static decimal CalcularTotalOperacion(decimal precioProd, decimal precioEnvio, List<string> servicios, out decimal descuentoAplicado)
+        {
+            decimal precioServ = CalcularServicios(servicios);
+            decimal subtotal = precioProd + precioEnvio + precioServ;
+            descuentoAplicado = CalcularDescuento(subtotal, servicios.Count);
+            decimal total = subtotal - descuentoAplicado;
+
+            Console.WriteLine("\n--- DESGLOSE ANTES DE CONFIRMAR ---");
+            Console.WriteLine($"Producto base:    {precioProd:F2} EUR");
+            Console.WriteLine($"Modalidad envio:  {precioEnvio:F2} EUR");
+            Console.WriteLine($"Servicios ({servicios.Count}):    {precioServ:F2} EUR");
+            Console.WriteLine($"Descuento pack:  -{descuentoAplicado:F2} EUR");
+            Console.WriteLine($"TOTAL A PAGAR:    {total:F2} EUR");
+
+            return total;
+        }
+
+        static decimal ValidarPagoYCalcularCambio(decimal totalAPagar)
+        {
+            decimal entregado;
+            while (true)
+            {
+                entregado = LeerDecimalPositivo($"Introduce importe entregado (Total {totalAPagar:F2} EUR): ");
+                if (entregado >= totalAPagar)
+                {
+decimal cambio = entregado - totalAPagar;
+Console.WriteLine($"Pago aceptado. Cambio a devolver: {cambio:F2} EUR");
+return entregado;
+}
+Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR. Vuelve a introducir el importe completo.");
+}
+}
     }
 }
