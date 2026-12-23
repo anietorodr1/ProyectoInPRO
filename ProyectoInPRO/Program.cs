@@ -59,5 +59,63 @@ namespace StockPC
                 }
             } while (opcion != 0);
         }
+
+        // --- 3.1 MENÚ PRINCIPAL ---
+
+        static void MostrarMenu()
+        {
+            Console.WriteLine("\n=== GESTION STOCK PC (UT3) ===");
+            Console.WriteLine("1. Nueva operacion (Pedido)");
+            Console.WriteLine("2. Resumen de la sesion");
+            Console.WriteLine("3. Historial y consulta de justificantes");
+            Console.WriteLine("4. Informe de actividad");
+            Console.WriteLine("0. Salir");
+        }
+
+        // --- 3.2 LECTURA VALIDADA DE DATOS ---
+
+        static string LeerTextoObligatorio(string mensaje)
+        {
+            string texto;
+            do
+            {
+                Console.Write(mensaje);
+                texto = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(texto))
+                {
+                    Console.WriteLine("Error: Este campo es obligatorio y no puede estar vacio.");
+                }
+            } while (string.IsNullOrWhiteSpace(texto));
+
+            return texto.Trim();
+        }
+
+        static int LeerOpcion(string mensaje, int min, int max)
+        {
+            int valor;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out valor) && valor >= min && valor <= max)
+                {
+                    return valor;
+                }
+                Console.WriteLine($"Opcion fuera de rango. Introduce un numero entre {min} y {max}.");
+            }
+        }
+
+        static decimal LeerDecimalPositivo(string mensaje)
+        {
+            decimal valor;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (decimal.TryParse(Console.ReadLine(), out valor) && valor >= 0m)
+                {
+                    return valor;
+                }
+                Console.WriteLine("Importe no valido. Introduce una cantidad numerica valida.");
+            }
+        }
     }
 }
