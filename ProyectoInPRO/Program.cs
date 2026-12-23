@@ -117,5 +117,87 @@ namespace StockPC
                 Console.WriteLine("Importe no valido. Introduce una cantidad numerica valida.");
             }
         }
+
+        // --- 3.3 Y 3.4 SELECCIÓN DE CATÁLOGO, COMPLEMENTOS Y MODALIDAD ---
+
+        static int ElegirConPrecio(string titulo, string[] nombres, decimal[] precios)
+        {
+            Console.WriteLine($"\n--- {titulo} ---");
+            for (int i = 0; i < nombres.Length; i++)
+            {
+                Console.WriteLine($"{i + 1}. {nombres[i]} ({precios[i]:F2} EUR)");
+            }
+            return LeerOpcion("Selecciona una opcion: ", 1, nombres.Length) - 1;
+        }
+
+        static List<string> ElegirServicios(decimal precioBaseActual)
+        {
+            List<string> disponibles = new List<string>(Servicios.Keys);
+            List<string> elegidos = new List<string>();
+            int opcion;
+
+            do
+            {
+                Console.WriteLine("\n--- SERVICIOS ADICIONALES ---");
+                for (int i = 0; i < disponibles.Count; i++)
+                {
+                    string nombre = disponibles[i];
+                    string marca = elegidos.Contains(nombre) ? " [AÑADIDO]" : "";
+                    Console.WriteLine($"{i + 1}. {nombre} (+{Servicios[nombre]:F2} EUR){marca}");
+                }
+                Console.WriteLine("0. Confirmar servicios y continuar");
+                Console.WriteLine("-1. Quitar un servicio seleccionado");
+
+                // Muestra cantidad y total provisional tras cada cambio
+                decimal provisional = precioBaseActual + CalcularServicios(elegidos);
+                Console.WriteLine($"[Seleccionados: {elegidos.Count} | Total provisional: {provisional:F2} EUR]");
+
+                opcion = LeerOpcion("Elige opcion: ", -1, disponibles.Count);
+
+                if (opcion > 0)
+                {
+                    string seleccionado = disponibles[opcion - 1];
+                    if (elegidos.Contains(seleccionado))
+                    {
+                        Console.WriteLine("Aviso: Ese servicio ya esta en tu lista.");
+                    }
+                    else
+                    {
+                        elegidos.Add(seleccionado);
+                        Console.WriteLine($"Servicio '{seleccionado}' añadido.");
+                    }
+                }
+                else if (opcion == -1)
+                {
+                    QuitarServicio(elegidos);
+                }
+
+            } while (opcion != 0);
+
+            return elegidos;
+        }
+
+        static void QuitarServicio(List<string> elegidos)
+        {
+            if (elegidos.Count == 0)
+            {
+                Console.WriteLine("No hay servicios seleccionados para quitar.");
+                return;
+            }
+
+            Console.WriteLine("\nServicios actuales:");
+            for (int i = 0; i < elegidos.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}. {elegidos[i]}");
+            }
+
+            int pos = LeerOpcion("Numero del servicio a quitar (0 para cancelar): ", 0, elegidos.Count);
+            if (pos > 0)
+            {
+                string eliminado = elegidos[pos - 1];
+                elegidos.RemoveAt(pos - 1);
+                Console.WriteLine($"Servicio '{eliminado}' eliminado.");
+            }
+        }
     }
 }
