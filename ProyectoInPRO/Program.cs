@@ -277,5 +277,49 @@ Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR
                     $"========================================";
             return texto;
         }
+
+        // --- REGISTRO COMPLETO DE PEDIDO ---
+
+        static void RegistrarPedido(List<string> clientes, List<decimal> importes, Dictionary<int, string> tickets, int[,] ventasMatriz)
+        {
+            string cliente = LeerTextoObligatorio("\nIntroduce el nombre del cliente: ");
+            int idxProducto = ElegirConPrecio("CATALOGO DE COMPONENTES", Productos, PreciosProductos);
+            int idxEntrega = ElegirConPrecio("MODALIDAD DE ENTREGA", Entregas, Suplementos);
+
+            // Dato adicional condicional si elige Envío a domicilio (índice 1)
+            string direccion = "";
+            if (idxEntrega == 1)
+            {
+                direccion = LeerTextoObligatorio("Introduce la direccion de entrega: ");
+            }
+
+            decimal baseActual = PreciosProductos[idxProducto] + Suplementos[idxEntrega];
+            List<string> serviciosElegidos = ElegirServicios(baseActual);
+            decimal total = CalcularTotalOperacion(PreciosProductos[idxProducto], Suplementos[idxEntrega], serviciosElegidos, out decimal descuento);
+
+            int confirmar = LeerOpcion("¿Confirmar y pasar al cobro? (1 = Si, 0 = Cancelar): ", 0, 1);
+            if (confirmar == 0)
+            {
+                Console.WriteLine("Operacion cancelada. No se ha registrado ningun dato.");
+                return;
+            }
+
+            decimal entregado = ValidarPagoYCalcularCambio(total);
+
+            // Registro único tras confirmar
+            int numOperacion = tickets.Count + 1;
+            clientes.Add(cliente);
+            importes.Add(total);
+            ventasMatriz[idxProducto, idxEntrega]++;
+
+            string justificante = GenerarJustificante(
+                numOperacion, cliente, Productos[idxProducto], PreciosProductos[idxProducto],
+                Entregas[idxEntrega], Suplementos[idxEntrega], direccion,
+                serviciosElegidos, descuento, total, entregado
+            );
+
+            tickets.Add(numOperacion, justificante);
+            Console.WriteLine(justificante);
+        }
     }
 }
