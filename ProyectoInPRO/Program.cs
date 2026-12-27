@@ -321,5 +321,66 @@ Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR
             tickets.Add(numOperacion, justificante);
             Console.WriteLine(justificante);
         }
+
+        // --- 4.3 RESUMEN DE LA SESIÓN E HISTORIAL ---
+
+        static void MostrarResumenSesion(List<string> clientes, List<decimal> importes)
+        {
+            Console.WriteLine("\n--- RESUMEN DE LA SESION ---");
+            if (importes.Count == 0)
+            {
+                Console.WriteLine("La sesion esta vacia. Aun no hay operaciones confirmadas.");
+                return;
+            }
+
+            decimal suma = 0m;
+            decimal maxImporte = importes[0];
+            int indiceMax = 0;
+
+            for (int i = 0; i < importes.Count; i++)
+            {
+                suma += importes[i];
+                // Conserva la primera operacion en caso de empate (estrictamente mayor '>')
+                if (importes[i] > maxImporte)
+                {
+                    maxImporte = importes[i];
+                    indiceMax = i;
+                }
+            }
+
+            decimal media = suma / importes.Count;
+            Console.WriteLine($"Operaciones confirmadas: {importes.Count}");
+            Console.WriteLine($"Recaudacion total:       {suma:F2} EUR");
+            Console.WriteLine($"Importe medio:           {media:F2} EUR");
+            Console.WriteLine($"Mayor operacion:         {maxImporte:F2} EUR (Cliente: {clientes[indiceMax]})");
+        }
+
+        static void MostrarHistorial(List<string> clientes, List<decimal> importes, Dictionary<int, string> tickets)
+        {
+            Console.WriteLine("\n--- HISTORIAL DE OPERACIONES ---");
+            if (clientes.Count == 0)
+            {
+                Console.WriteLine("No hay operaciones registradas en esta sesion.");
+                return;
+            }
+
+            for (int i = 0; i < clientes.Count; i++)
+            {
+                Console.WriteLine($"Operacion #{i + 1} | Cliente: {clientes[i]} | Total: {importes[i]:F2} EUR");
+            }
+
+            int numConsulta = LeerOpcion("\nIntroduce el numero de operacion para ver su justificante (0 para volver): ", 0, int.MaxValue);
+            if (numConsulta == 0) return;
+
+            // Comprueba la clave antes de consultarla
+            if (tickets.ContainsKey(numConsulta))
+            {
+                Console.WriteLine(tickets[numConsulta]);
+            }
+            else
+            {
+                Console.WriteLine($"Aviso: No existe ningun justificante con el numero #{numConsulta}.");
+            }
+        }
     }
 }
