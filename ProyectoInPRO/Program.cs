@@ -80,7 +80,7 @@ namespace StockPC
             do
             {
                 Console.Write(mensaje);
-                texto = Console.ReadLine();
+                texto = Console.ReadLine()!;
                 if (string.IsNullOrWhiteSpace(texto))
                 {
                     Console.WriteLine("Error: Este campo es obligatorio y no puede estar vacio.");
@@ -340,7 +340,7 @@ Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR
             for (int i = 0; i < importes.Count; i++)
             {
                 suma += importes[i];
-                // Conserva la primera operacion en caso de empate (estrictamente mayor '>')
+                // Conserva la primera operacion en caso de empate
                 if (importes[i] > maxImporte)
                 {
                     maxImporte = importes[i];
