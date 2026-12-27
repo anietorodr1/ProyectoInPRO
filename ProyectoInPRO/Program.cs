@@ -382,5 +382,41 @@ Console.WriteLine($"Pago insuficiente. Faltan {(totalAPagar - entregado):F2} EUR
                 Console.WriteLine($"Aviso: No existe ningun justificante con el numero #{numConsulta}.");
             }
         }
+
+        // --- 4.4 INFORME DE ACTIVIDAD ---
+
+        static void MostrarInformeActividad(int[,] ventasMatriz)
+        {
+            Console.WriteLine("\n--- INFORME DE ACTIVIDAD (CATEGORIA x MODALIDAD) ---");
+            int filas = ventasMatriz.GetLength(0);
+            int columnas = ventasMatriz.GetLength(1);
+
+            int[] totalesPorCategoria = new int[filas];
+            int[] totalesPorModalidad = new int[columnas];
+            int totalSesion = 0;
+
+            // Dos bucles para calcular todos los totales
+            for (int f = 0; f < filas; f++)
+            {
+                for (int c = 0; c < columnas; c++)
+                {
+                    int valor = ventasMatriz[f, c];
+                    totalesPorCategoria[f] += valor;
+                    totalesPorModalidad[c] += valor;
+                    totalSesion += valor;
+                }
+            }
+
+            Console.WriteLine($"{"Categoria",-20} | {Entregas[0],-18} | {Entregas[1],-18} | Total Cat.");
+            Console.WriteLine(new string('-', 76));
+
+            for (int f = 0; f < filas; f++)
+            {
+                Console.WriteLine($"{Productos[f],-20} | {ventasMatriz[f, 0],-18} | {ventasMatriz[f, 1],-18} | {totalesPorCategoria[f]}");
+            }
+
+            Console.WriteLine(new string('-', 76));
+            Console.WriteLine($"{"Total Modalidad",-20} | {totalesPorModalidad[0],-18} | {totalesPorModalidad[1],-18} | {totalSesion}");
+        }
     }
 }
